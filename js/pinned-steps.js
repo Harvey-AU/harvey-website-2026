@@ -3,8 +3,9 @@
  *
  * A numbered list of steps beside an image frame. On desktop the section
  * pins in the middle of the screen and scrolling steps through it: the
- * current step's text fades up and out, the next image wipes up over the
- * last one with a slight zoom-out, and the next step's text fades up in.
+ * current step's text fades up and out, the next image wipes down over the
+ * last one (top to bottom) with a slight zoom-out, and the next step's text
+ * fades up in.
  * Scrolling settles on a whole step so a resting page never sits between
  * two. Below the desktop breakpoint the steps stack as normal and each
  * step's own image unclips as it scrolls into view.
@@ -33,7 +34,7 @@
  *                                      out and in, or only its [-text]
  *                                      descendants if it has any.
  *     [-media]                         One image frame per step, in the same
- *                                      order. Each wipes up over the last;
+ *                                      order. Each wipes down over the last;
  *                                      its img zooms out as it does.
  *   [-reveal]                          Below the breakpoint: a frame (with
  *                                      overflow hidden) around a step's
@@ -78,7 +79,7 @@
 .is-pinned-steps-stacked>[data-pinned-steps-step]{grid-area:1/1;min-height:0}
 `;
 
-  const CLIP_HIDDEN = "inset(100% 0% 0% 0%)";
+  const CLIP_HIDDEN = "inset(0% 0% 100% 0%)";
   const CLIP_SHOWN = "inset(0% 0% 0% 0%)";
 
   function injectStyles() {

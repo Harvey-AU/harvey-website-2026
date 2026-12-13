@@ -18,16 +18,21 @@ These are site-specific, so they live here rather than in [webflow-framework](ht
 | `js/cursor-pill.js` | Pill that rides beside the mouse pointer over marked elements, e.g. "Case study" over work cards, wiping in and out (needs GSAP; not used). | `[data-cursor-pill]` pill, `[data-cursor-pill-text]` label, `data-cursor-text` on targets, `data-cursor-pill-offset` |
 | `js/services-index.js` | Services accordion: one row open at a time, sub-services crossfade the case-study showcase on hover, focus or first tap. | `[data-services-index]` list, `data-lead` rows, `data-project` items, `data-key`/`data-url` slides and captions |
 | `js/nav-reveal.js` | Header that hides on scroll down and reveals on scroll up (not used yet). | `[data-nav-reveal]` header |
-| `js/impact-reveal.js` | Impact Report entrances: titles rise word by word, photos uncover from the bottom, cards rise in turn, copy fades up, lead lines light up word by word, and a photo can drift slower than the page (needs GSAP + ScrollTrigger; SplitText for words). | `[data-impact-reveal="words\|fade\|uncover\|group\|light"]`, `data-impact-reveal-parallax` |
+| `js/impact-reveal.js` | Impact Report photo uncover: marked image frames open their clip from the bottom while easing out of a slight zoom, as they scroll in (needs GSAP + ScrollTrigger). The other Impact Report entrances are Webflow Interactions (below). | `[data-impact-reveal="uncover"]` frame, `-delay`, `-start`, `-scale` |
 | `js/impact-spotlight.js` | Impact Report client spotlight: a row of names over stacked slides that rotates every few seconds with a filling timer line, pauses on hover and off screen, and jumps on click (needs GSAP for motion). | `[data-impact-spotlight]` section, `-tab`, `-slide`, `-text`, `-image` |
 
 Each file's header comment documents its full markup and settings.
 
-One effect is built in Webflow Interactions instead, and is edited in the Designer's Interactions panel:
+These effects are built in Webflow Interactions instead, and are edited in the Designer's Interactions panel:
 
 | Interaction | What it does | Hooks |
 | --- | --- | --- |
 | Pinned reveal - pin (desktop), - words (desktop), - words (mobile), - fade content above | Intro section that pins on desktop while its words light up as it scrolls, with the content above fading out. | `section_intro` section with `intro_heading` and `intro_sub` inside, `[data-pinned-reveal-fade]` content |
+| Impact \| Fade up | Impact Report copy fades up 24px as it scrolls in. | `[data-impact-reveal="fade"]` |
+| Impact \| Light up words | Impact Report lead lines light up word by word as they scroll through the screen. | `[data-impact-reveal="light"]` |
+| Impact \| Hero entrance, Impact \| Chapter header entrance | On load: breadcrumb and tag fade in, the title rises word by word, the intro fades up. | Impact \| Hero and Impact \| Chapter header components |
+| Impact \| Hero photo parallax | The landing hero photo drifts slower than the page. | Impact \| Hero component |
+| Impact \| Chapter cards rise, Impact \| Team cards rise | Cards rise in one after another as their row scrolls in. | Impact \| Chapters component, Team page team list |
 
 No build step: files are served as they are.
 

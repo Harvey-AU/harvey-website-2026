@@ -46,6 +46,7 @@ flowchart LR
 | `impact-count.js` | `[data-impact-count]` | No | No, IntersectionObserver |
 | `impact-reveal.js` | `[data-impact-reveal="uncover"]` | Yes, ScrollTrigger | Calls `ScrollTrigger.update()` |
 | `impact-spotlight.js` | `[data-impact-spotlight]` | Optional: GSAP for the transitions and timer | No, time-driven |
+| `impact-timeline.js` | `[data-impact-timeline]` | Yes for the pin: ScrollTrigger | Calls `ScrollTrigger.update()` |
 
 Scripts that need GSAP check for `window.gsap` and `window.ScrollTrigger` and leave the page static without them, so a missing library degrades rather than throws.
 

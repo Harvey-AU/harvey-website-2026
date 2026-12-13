@@ -21,6 +21,7 @@ These are site-specific, so they live here rather than in [webflow-framework](ht
 | `js/impact-count.js` | Impact Report figures count up to their own value as they scroll in, keeping any $, commas or suffix (no GSAP needed). | `[data-impact-count="<start>"]` figure, `-duration`, `-delay`, `-offset` |
 | `js/impact-reveal.js` | Impact Report photo uncover: marked image frames open their clip from the bottom while easing out of a slight zoom, as they scroll in (needs GSAP + ScrollTrigger). The other Impact Report entrances are Webflow Interactions (below). | `[data-impact-reveal="uncover"]` frame, `-delay`, `-start`, `-scale` |
 | `js/impact-spotlight.js` | Impact Report client spotlight: a row of names over stacked slides that rotates every few seconds with a filling timer line, pauses on hover and off screen, and jumps on click (needs GSAP for motion). | `[data-impact-spotlight]` section, `-tab`, `-slide`, `-text`, `-image` |
+| `js/impact-timeline.js` | Impact Report sideways timeline: on desktop the section pins and scrolling moves the row sideways, a progress line fills and each photo uncovers as its card nears the middle; smaller screens swipe the row (needs GSAP + ScrollTrigger for the pin). | `[data-impact-timeline]` section, `-track`, `-fill`, `-photo` |
 
 Each file's header comment documents its full markup and settings.
 

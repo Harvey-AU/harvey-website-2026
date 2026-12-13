@@ -18,6 +18,8 @@ These are site-specific, so they live here rather than in [webflow-framework](ht
 | `js/cursor-pill.js` | Pill that rides beside the mouse pointer over marked elements, e.g. "Case study" over work cards, wiping in and out (needs GSAP; not used). | `[data-cursor-pill]` pill, `[data-cursor-pill-text]` label, `data-cursor-text` on targets, `data-cursor-pill-offset` |
 | `js/services-index.js` | Services accordion: one row open at a time, sub-services crossfade the case-study showcase on hover, focus or first tap. | `[data-services-index]` list, `data-lead` rows, `data-project` items, `data-key`/`data-url` slides and captions |
 | `js/nav-reveal.js` | Header that hides on scroll down and reveals on scroll up (not used yet). | `[data-nav-reveal]` header |
+| `js/impact-reveal.js` | Impact Report entrances: titles rise word by word, photos uncover from the bottom, cards rise in turn, copy fades up, lead lines light up word by word, and a photo can drift slower than the page (needs GSAP + ScrollTrigger; SplitText for words). | `[data-impact-reveal="words\|fade\|uncover\|group\|light"]`, `data-impact-reveal-parallax` |
+| `js/impact-spotlight.js` | Impact Report client spotlight: a row of names over stacked slides that rotates every few seconds with a filling timer line, pauses on hover and off screen, and jumps on click (needs GSAP for motion). | `[data-impact-spotlight]` section, `-tab`, `-slide`, `-text`, `-image` |
 
 Each file's header comment documents its full markup and settings.
 

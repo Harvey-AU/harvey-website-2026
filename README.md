@@ -8,7 +8,7 @@ These are site-specific, so they live here rather than in [webflow-framework](ht
 | File | What it does | Hooks |
 | --- | --- | --- |
 | `js/smooth-scroll.js` | Site-wide smooth scroll via Lenis 1.3.26 (loaded from jsDelivr), driven by the GSAP ticker when GSAP is present. | `data-lerp` on the script tag (default 0.08) |
-| `js/parallax-columns.js` | Hero grid of looping columns with scroll parallax and mouse pan, optionally shrinking from full width into a rounded frame at the container width as it scrolls away. | `[data-parallax-columns]` section, `data-parallax-columns-shrink/-radius/-border` |
+| `js/parallax-columns.js` | Hero grid of looping columns with scroll parallax and mouse pan, optionally shrinking from full width into a rounded frame at the container width as it scrolls away. Also runs the Impact Report Clients mosaic behind its text box. | `[data-parallax-columns]` section, `data-parallax-columns-shrink/-radius/-border`, `-intro-while="view"` for a wall further down the page |
 | `js/pinned-steps.js` | Pinned numbered steps with image wipes, optional per-step colours and an optional index that marks the current step (needs GSAP + ScrollTrigger). Also runs the Impact Report client impact spotlight and Good Native apps stage. | `[data-pinned-steps]` section, `data-pinned-steps-bg/-fg/-sub/-accent` on steps, `-index` markers |
 | `js/marquee.js` | Seamless endless row at a constant speed, with optional odd/even item split and scroll-velocity boost. | `[data-marquee]` strip, `data-marquee-items`, `data-marquee-boost` |
 | `js/bg-melt.js` | Page background that melts between section colours as each section scrolls up, flipping marked artwork to light-on-dark over dark colours and melting marked text colour with it. | `[data-bg-melt]` sections, `data-bg-melt-fg`, `[data-bg-melt-invert]` artwork, `[data-bg-melt-text]` text |
@@ -41,6 +41,7 @@ These effects are built in Webflow Interactions instead, and are edited in the D
 | Impact \| Want notes draw in, Impact \| Gap notes draw in | Each note's top rule draws left to right, then its words fade up, note by note. | `impact-note_rule` rules and `[data-impact-draw="text"]` (Team, Good Native) |
 | Impact \| Years rule fills | The yellow rule between 2003 and 2026 fills while `impact-count.js` counts the year, then the lead fades up. | Good Native, Where it started |
 | Impact \| Ritual tiles rise two by two, Impact \| Says rows rise | Team ritual tiles rise in pairs; the two What clients say rows rise in turn (the rows themselves run on `marquee.js`). | Team rituals grid, Clients `impact-says_row` |
+| Impact \| Logo wall draws in | Each Clients logo group's hairline draws left to right, then its logos fade up in a diagonal wave from the top left. | `impact-logos_service` groups, `impact-note_rule`, `impact-logos_tile` |
 | Impact \| Letter video grows in | The founder's video grows from 86% to full width as it scrolls up the screen. | Impact \| Founder's letter component |
 | Impact \| Acknowledgement arrives | Label and heading fade up, then the photo, then the paragraph naming the Traditional Owners. | Impact \| Acknowledgement component |
 | Impact \| Statement rises word by word | The Good Native Why it matters statement rises word by word, then the copy and button fade up. | Good Native, `section_impact-why` |

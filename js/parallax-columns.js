@@ -55,6 +55,11 @@
  *                                               stop.
  *                                      A ?parallax-intro= URL parameter
  *                                      overrides it, for comparing them.
+ *   -intro-while="view"                Run the intro whenever the section is
+ *                                      on screen instead of only at the top
+ *                                      of the page, for a wall further down
+ *                                      (e.g. behind a text box). It pauses
+ *                                      off screen.
  *   -pan="false"                      Turns off the pan, on by default.
  *                                      Once the columns run past the grid's
  *                                      padding, the mouse pans them left and
@@ -375,7 +380,14 @@
       return introColumns[i];
     }
 
+    // Whether the intro should run: at the top of the page, or with
+    // -intro-while="view" whenever the section is on screen
+    const introWhileView = section.getAttribute("data-parallax-columns-intro-while") === "view";
     function isAtTop() {
+      if (introWhileView) {
+        const box = section.getBoundingClientRect();
+        return box.bottom > 0 && box.top < window.innerHeight;
+      }
       return window.scrollY <= TOP_SLACK * window.innerHeight;
     }
 

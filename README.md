@@ -18,6 +18,7 @@ These are site-specific, so they live here rather than in [webflow-framework](ht
 | `js/cursor-pill.js` | Pill that rides beside the mouse pointer over marked elements, e.g. "Case study" over work cards, wiping in and out (needs GSAP; not used). | `[data-cursor-pill]` pill, `[data-cursor-pill-text]` label, `data-cursor-text` on targets, `data-cursor-pill-offset` |
 | `js/services-index.js` | Services accordion: one row open at a time, sub-services crossfade the case-study showcase on hover, focus or first tap. | `[data-services-index]` list, `data-lead` rows, `data-project` items, `data-key`/`data-url` slides and captions |
 | `js/nav-reveal.js` | Header that hides on scroll down and reveals on scroll up (not used yet). | `[data-nav-reveal]` header |
+| `js/impact-count.js` | Impact Report figures count up to their own value as they scroll in, keeping any $, commas or suffix (no GSAP needed). | `[data-impact-count="<start>"]` figure, `-duration`, `-delay`, `-offset` |
 | `js/impact-reveal.js` | Impact Report photo uncover: marked image frames open their clip from the bottom while easing out of a slight zoom, as they scroll in (needs GSAP + ScrollTrigger). The other Impact Report entrances are Webflow Interactions (below). | `[data-impact-reveal="uncover"]` frame, `-delay`, `-start`, `-scale` |
 | `js/impact-spotlight.js` | Impact Report client spotlight: a row of names over stacked slides that rotates every few seconds with a filling timer line, pauses on hover and off screen, and jumps on click (needs GSAP for motion). | `[data-impact-spotlight]` section, `-tab`, `-slide`, `-text`, `-image` |
 
@@ -36,6 +37,8 @@ These effects are built in Webflow Interactions instead, and are edited in the D
 | Impact \| Chapter card hover | Hovering a chapter card eases its photo in to 104%, turns the Read chapter button yellow and nods its smile. | Impact \| Chapters component |
 | Impact \| Past report arrow nudge | Hovering a past report row nudges its arrow up and to the right. | `impact-past_row` rows (Good Native page) |
 | Impact \| Want note 01–03 lights its phrase | Hovering a What we want note flips its phrase in the quote above to yellow on ink. | Team page, What we want notes |
+| Impact \| Want notes draw in, Impact \| Gap notes draw in | Each note's top rule draws left to right, then its words fade up, note by note. | `impact-note_rule` rules and `[data-impact-draw="text"]` (Team, Good Native) |
+| Impact \| Years rule fills | The yellow rule between 2003 and 2026 fills while `impact-count.js` counts the year, then the lead fades up. | Good Native, Where it started |
 
 No build step: files are served as they are.
 

@@ -39,6 +39,10 @@ These effects are built in Webflow Interactions instead, and are edited in the D
 | Impact \| Want note 01–03 lights its phrase | Hovering a What we want note flips its phrase in the quote above to yellow on ink. | Team page, What we want notes |
 | Impact \| Want notes draw in, Impact \| Gap notes draw in | Each note's top rule draws left to right, then its words fade up, note by note. | `impact-note_rule` rules and `[data-impact-draw="text"]` (Team, Good Native) |
 | Impact \| Years rule fills | The yellow rule between 2003 and 2026 fills while `impact-count.js` counts the year, then the lead fades up. | Good Native, Where it started |
+| Impact \| Ritual tiles rise two by two, Impact \| Says rows rise | Team ritual tiles rise in pairs; the two What clients say rows rise in turn (the rows themselves run on `marquee.js`). | Team rituals grid, Clients `impact-says_row` |
+| Impact \| Letter video grows in | The founder's video grows from 86% to full width as it scrolls up the screen. | Impact \| Founder's letter component |
+| Impact \| Acknowledgement arrives | Label and heading fade up, then the photo, then the paragraph naming the Traditional Owners. | Impact \| Acknowledgement component |
+| Impact \| Statement rises word by word | The Good Native Why it matters statement rises word by word, then the copy and button fade up. | Good Native, `section_impact-why` |
 
 No build step: files are served as they are.
 

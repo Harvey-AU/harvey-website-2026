@@ -33,6 +33,9 @@ These effects are built in Webflow Interactions instead, and are edited in the D
 | Impact \| Hero entrance, Impact \| Chapter header entrance | On load: breadcrumb and tag fade in, the title rises word by word, the intro fades up. | Impact \| Hero and Impact \| Chapter header components |
 | Impact \| Hero photo parallax | The landing hero photo drifts slower than the page. | Impact \| Hero component |
 | Impact \| Chapter cards rise, Impact \| Team cards rise | Cards rise in one after another as their row scrolls in. | Impact \| Chapters component, Team page team list |
+| Impact \| Chapter card hover | Hovering a chapter card eases its photo in to 104%, turns the Read chapter button yellow and nods its smile. | Impact \| Chapters component |
+| Impact \| Past report arrow nudge | Hovering a past report row nudges its arrow up and to the right. | `impact-past_row` rows (Good Native page) |
+| Impact \| Want note 01–03 lights its phrase | Hovering a What we want note flips its phrase in the quote above to yellow on ink. | Team page, What we want notes |
 
 No build step: files are served as they are.
 

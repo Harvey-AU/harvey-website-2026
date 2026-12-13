@@ -45,6 +45,7 @@ flowchart LR
 | `nav-reveal.js` | `[data-nav-reveal]` | No | No (not on the page yet) |
 | `impact-count.js` | `[data-impact-count]` | No | No, IntersectionObserver |
 | `impact-reveal.js` | `[data-impact-reveal="uncover"]` | Yes, ScrollTrigger | Calls `ScrollTrigger.update()` |
+| `impact-rotator.js` | `[data-impact-rotator]` | No, Web Animations API | No, time-driven |
 | `impact-spotlight.js` | `[data-impact-spotlight]` | Optional: GSAP for the transitions and timer | No, time-driven |
 | `impact-timeline.js` | `[data-impact-timeline]` | Yes for the pin: ScrollTrigger | Calls `ScrollTrigger.update()` |
 

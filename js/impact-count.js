@@ -24,6 +24,11 @@
  *   -offset="15"                       How far up the screen, in %, the
  *                                      figure must be before it starts
  *                                      (default 15, like "top 85%").
+ *   -trigger="event"                   Wait for another script instead of
+ *                                      scrolling: it starts when the figure
+ *                                      receives an "impact-count:start"
+ *                                      event (impact-receipt.js does this as
+ *                                      each line prints).
  */
 (function () {
   "use strict";
@@ -93,6 +98,14 @@
     }
     const from = numberAttr(el, ATTR, 0);
     const offset = numberAttr(el, `${ATTR}-offset`, 15);
+
+    // Keeps its real value until told to start, so a figure whose starter
+    // never runs is still right
+    if (el.getAttribute(`${ATTR}-trigger`) === "event") {
+      el.addEventListener("impact-count:start", () => run(el, figure, from, finalText), { once: true });
+      return;
+    }
+
     el.textContent = format(from, figure);
 
     const observer = new IntersectionObserver(

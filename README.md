@@ -36,6 +36,7 @@ These effects are built in Webflow Interactions instead, and are edited in the D
 | Impact \| Light up words | Impact Report lead lines light up word by word as they scroll through the screen. | `[data-impact-reveal="light"]` |
 | Impact \| Hero entrance, Impact \| Chapter header entrance | On load: breadcrumb and tag fade in, the title rises word by word, the intro fades up. | Impact \| Hero and Impact \| Chapter header components |
 | Impact \| Hero photo parallax | The landing hero photo drifts slower than the page. | Impact \| Hero component |
+| Impact \| Hero photo pins under the letter | Desktop: the landing team photo pins for about half a screen, shrinking to 94% and dimming, while the founder's letter (z-index 2) slides up over it. The pin adds no spacing because the photo's parent is a flex box, which is what lets the letter overlap. | Impact \| Hero component, `section_impact-letter` |
 | Impact \| Chapter cards rise, Impact \| Team cards rise | Cards rise in one after another as their row scrolls in. | Impact \| Chapters component, Team page team list |
 | Impact \| Chapter card hover | Hovering a chapter card eases its photo in to 104%, turns the Read chapter button yellow and nods its smile. | Impact \| Chapters component |
 | Impact \| Past report arrow nudge | Hovering a past report row nudges its arrow up and to the right. | `impact-past_row` rows (Good Native page) |

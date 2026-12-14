@@ -19,11 +19,16 @@
  * Load standalone on pages that need it (not part of the framework's main.js):
  *   <script src="https://cdn.jsdelivr.net/gh/Harvey-AU/harvey-website-2026@X.Y.Z/js/impact-reveal.js" defer></script>
  *
+ * It also writes signatures on: a soft-edged wipe runs left to right
+ * across the signature image, like a pen.
+ *
  * Markup:
  *   [data-impact-reveal="uncover"]     An image frame (clipped to its own
  *                                      box, e.g. rounded corners). Leave the
  *                                      image inside free for Interactions,
  *                                      e.g. a parallax drift.
+ *   [data-impact-reveal="sign"]        A signature image (or its wrapper).
+ *                                      Wipes on once, in about 1.6s.
  *
  * Settings on the frame:
  *   -delay="0.2"                       Seconds before it plays.
@@ -31,6 +36,7 @@
  *   -scale="1.08"                      Starting scale of the frame; "1" for
  *                                      no zoom, e.g. on a frame that an
  *                                      Interaction also scales.
+ *   -duration="1.6"                    Signatures only: seconds to write.
  */
 (function () {
   "use strict";
@@ -59,6 +65,34 @@
       onEnter: () => {
         gsap.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, delay, ease: "power3.inOut" });
         if (zoom) gsap.to(frame, { scale: 1, duration: 1.4, delay, ease: "power3.out" });
+      },
+    });
+  }
+
+  // A soft pen edge sweeps left to right; the mask clears once written
+  function sign(el, gsap) {
+    const delay = numberAttr(el, `${ATTR}-delay`, 0.2);
+    const duration = Math.max(numberAttr(el, `${ATTR}-duration`, 1.6), 0.3);
+    const EDGE = 14;
+    const state = { written: 0 };
+    const paint = () => {
+      const at = state.written * (100 + EDGE);
+      const mask = `linear-gradient(90deg, #000 ${at - EDGE}%, transparent ${at}%)`;
+      el.style.webkitMaskImage = mask;
+      el.style.maskImage = mask;
+    };
+    const clear = () => {
+      el.style.webkitMaskImage = "";
+      el.style.maskImage = "";
+    };
+    paint();
+    window.ScrollTrigger.create({
+      trigger: el,
+      start: el.getAttribute(`${ATTR}-start`) || "top 90%",
+      once: true,
+      refreshPriority: -1,
+      onEnter: () => {
+        gsap.to(state, { written: 1, duration, delay, ease: "power1.inOut", onUpdate: paint, onComplete: clear });
       },
     });
   }
@@ -95,6 +129,16 @@
       } catch (error) {
         console.error("Impact reveal failed on a frame:", error);
         gsap.set(frame, { clearProps: "clipPath,scale" });
+      }
+    });
+
+    document.querySelectorAll(`[${ATTR}="sign"]`).forEach((el) => {
+      try {
+        sign(el, gsap);
+      } catch (error) {
+        console.error("Impact reveal failed on a signature:", error);
+        el.style.webkitMaskImage = "";
+        el.style.maskImage = "";
       }
     });
 

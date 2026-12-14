@@ -30,6 +30,9 @@
  *                                      the middle. Their img eases out of a
  *                                      slight zoom.
  *
+ * With a fill line, the row's own scrollbar is hidden so the line is the
+ * one indicator (phones otherwise show both).
+ *
  * Settings on [data-impact-timeline]:
  *   -min-width="992"                   Narrowest screen, in px, that pins.
  */
@@ -42,6 +45,19 @@
   const CLIP_SHOWN = "inset(0% 0% 0% 0%)";
   // A photo uncovers once its card's centre passes this share of the screen
   const REVEAL_AT = 0.7;
+
+  const CSS = `
+.is-impact-timeline-bar{overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.is-impact-timeline-bar::-webkit-scrollbar{display:none}
+`;
+
+  function injectStyles() {
+    if (document.getElementById("impact-timeline-styles")) return;
+    const style = document.createElement("style");
+    style.id = "impact-timeline-styles";
+    style.textContent = CSS;
+    document.head.appendChild(style);
+  }
 
   function numberAttr(el, name, fallback) {
     const value = parseFloat(el.getAttribute(name));
@@ -68,6 +84,10 @@
       return;
     }
     const fill = root.querySelector(`[${ATTR}-fill]`);
+    if (fill) {
+      injectStyles();
+      track.classList.add("is-impact-timeline-bar");
+    }
     const photos = [...root.querySelectorAll(`[${ATTR}-photo]`)];
     const distance = () => Math.max(track.scrollWidth - track.clientWidth, 0);
     const progress = () => (distance() ? track.scrollLeft / distance() : 1);

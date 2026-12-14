@@ -96,8 +96,20 @@
 
     let current = 0;
     let timerTween = null;
+    let transition = null;
     let hovered = false;
+    let focused = false;
     let onScreen = true;
+
+    // A tab list for assistive tech: Webflow's list and item roles in
+    // between would otherwise break the tab pattern
+    const tabRow = stackOf(tabs.slice(0, count));
+    if (tabRow) {
+      tabRow.parent.setAttribute("role", "tablist");
+      tabRow.cells.forEach((cell, i) => {
+        if (cell !== tabs[i]) cell.setAttribute("role", "none");
+      });
+    }
 
     parts.forEach((part, i) => {
       part.tab.setAttribute("role", "tab");
@@ -123,7 +135,7 @@
 
     function syncTimer() {
       if (!timerTween) return;
-      if (hovered || !onScreen || document.hidden) timerTween.pause();
+      if (hovered || focused || !onScreen || document.hidden) timerTween.pause();
       else timerTween.resume();
     }
 
@@ -142,6 +154,9 @@
 
     function go(next) {
       if (next === current) return;
+      // Finish the last change first, so its clean-up cannot hide the
+      // slide coming back in
+      if (transition) transition.progress(1);
       const from = parts[current];
       const to = parts[next];
       current = next;
@@ -164,9 +179,11 @@
       const tl = gsap.timeline({
         onComplete: () => {
           from.cell.classList.add("is-impact-spotlight-hidden");
-          gsap.set([from.text, from.image].filter(Boolean), { clearProps: "opacity,transform" });
+          gsap.set([from.text, from.image].filter(Boolean), { clearProps: "opacity,transform,visibility" });
+          if (transition === tl) transition = null;
         },
       });
+      transition = tl;
       if (from.text) tl.to(from.text, { y: -32, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 0);
       if (to.image) tl.fromTo(to.image, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: "power1.inOut" }, 0);
       if (to.text) tl.fromTo(to.text, { y: 32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 0.35);
@@ -181,10 +198,20 @@
       hovered = false;
       syncTimer();
     });
+    // Keyboard users reading a slide keep it: rotating would hide what
+    // has focus
+    root.addEventListener("focusin", () => {
+      focused = true;
+      syncTimer();
+    });
+    root.addEventListener("focusout", (event) => {
+      focused = root.contains(event.relatedTarget);
+      syncTimer();
+    });
     document.addEventListener("visibilitychange", syncTimer);
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((entries) => {
-        onScreen = entries[0].isIntersecting;
+        onScreen = entries[entries.length - 1].isIntersecting;
         syncTimer();
       }).observe(root);
     }

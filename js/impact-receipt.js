@@ -60,11 +60,12 @@
     document.addEventListener("smoothScrollReady", (event) => wire(event.detail?.lenis));
   }
 
-  // How far down the paper, as a share of its height, an element ends
-  function bottomWithin(el, paper) {
+  // How far down the paper, as a share of its height, an element's top or
+  // bottom sits
+  function shareDown(el, paper, edge) {
     const paperBox = paper.getBoundingClientRect();
     const box = el.getBoundingClientRect();
-    return paperBox.height ? (box.bottom - paperBox.top) / paperBox.height : 1;
+    return paperBox.height ? (box[edge] - paperBox.top) / paperBox.height : 1;
   }
 
   function setup(root, gsap) {
@@ -81,12 +82,13 @@
     const minWidth = numberAttr(root, `${ATTR}-min-width`, 992);
     const state = { out: 1 };
 
-    // Shares of the paper's height where each line ends
+    // A figure counts from the moment any of its line shows, so it never
+    // shows its final value first; the highlighter waits for the whole total
     function measure() {
       lines.forEach((line) => {
-        line.at = bottomWithin(line.el, paper);
+        line.at = shareDown(line.el, paper, "top");
       });
-      if (highlight) highlight.at = bottomWithin(total, paper);
+      if (highlight) highlight.at = shareDown(total, paper, "bottom");
     }
 
     function swipe() {
@@ -123,25 +125,27 @@
       measure();
       state.out = 0;
       render();
-      const tween = gsap.to(state, {
-        out: 1,
-        ease: `steps(${steps})`,
-        onUpdate: render,
-        scrollTrigger: {
-          trigger: root,
-          start: "top 5%",
-          end: () => "+=" + window.innerHeight * distance,
-          pin: true,
-          // A flex parent would otherwise turn the spacing off
-          pinSpacing: true,
-          scrub: 0.4,
-          invalidateOnRefresh: true,
-          onRefresh: measure,
-        },
-      });
+      // A timeline, so the trigger's first refresh waits a tick: refreshed
+      // straight away inside matchMedia it loses the scroll position when
+      // the screen crosses the breakpoint, and the page jumps to the top
+      const print = gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top 5%",
+            end: () => "+=" + window.innerHeight * distance,
+            pin: true,
+            // A flex parent would otherwise turn the spacing off
+            pinSpacing: true,
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+            onRefresh: measure,
+          },
+        })
+        .to(state, { out: 1, ease: `steps(${steps})`, onUpdate: render });
       return () => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
+        print.scrollTrigger?.kill();
+        print.kill();
         reset();
       };
     });
@@ -150,11 +154,12 @@
       measure();
       state.out = 0;
       render();
-      const tween = gsap.to(state, { out: 1, duration: 2, ease: `steps(${steps})`, onUpdate: render, paused: true });
-      const trigger = window.ScrollTrigger.create({ trigger: root, start: "top 75%", once: true, onEnter: () => tween.play() });
+      const print = gsap
+        .timeline({ scrollTrigger: { trigger: root, start: "top 75%", once: true } })
+        .to(state, { out: 1, duration: 2, ease: `steps(${steps})`, onUpdate: render });
       return () => {
-        trigger.kill();
-        tween.kill();
+        print.scrollTrigger?.kill();
+        print.kill();
         reset();
       };
     });

@@ -798,8 +798,10 @@
       window.addEventListener(
         "scroll",
         () => {
-          render();
+          // Read layout (with -intro-while="view") before render writes it,
+          // so a scroll never forces an extra layout
           wakeIntro();
+          render();
         },
         { passive: true }
       );

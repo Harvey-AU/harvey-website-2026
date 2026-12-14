@@ -113,7 +113,10 @@
       track.style.overflowX = "hidden";
       track.style.scrollSnapType = "none";
 
-      const trigger = window.ScrollTrigger.create({
+      // Built on a timeline so its first refresh waits a tick: a trigger
+      // refreshed straight away inside matchMedia loses the scroll position
+      // when the screen crosses the breakpoint, and the page jumps to the top
+      const trigger = gsap.timeline({ scrollTrigger: {
         trigger: root,
         // A section taller than the screen pins once its bottom is in view
         start: () => (root.offsetHeight > window.innerHeight ? "bottom bottom" : "center center"),
@@ -124,7 +127,7 @@
         onUpdate: (self) => {
           track.scrollLeft = self.progress * distance();
         },
-      });
+      } }).scrollTrigger;
 
       return () => {
         trigger.kill();

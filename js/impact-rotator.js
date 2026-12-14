@@ -5,7 +5,8 @@
  * Clients page box: "Partnering with clients to" tackle challenging
  * problems → reach ambitious goals → build brands that last → leave behind
  * a better world. Each phrase slides up out of a mask as the next slides
- * up into it, and the next phrase's highlighter swipes in.
+ * up into it, and the next phrase's highlighter swipes in. It holds still
+ * while the pointer is over its line or focus is inside it.
  *
  * The phrases are elements in Webflow, stacked in one grid cell inside a
  * clipping wrapper, the first showing and the rest hidden (visibility), so
@@ -60,6 +61,10 @@
     let current = 0;
     let timer = null;
     let onScreen = false;
+    let hovered = false;
+    let focused = false;
+    // The line it ends (e.g. the heading), so hovering the sentence holds it
+    const line = root.closest("h1,h2,h3,h4,h5,h6,p") || root;
 
     function swap() {
       const outgoing = phrases[current];
@@ -91,7 +96,7 @@
     function schedule() {
       clearTimeout(timer);
       timer = null;
-      if (!onScreen || document.hidden) return;
+      if (!onScreen || document.hidden || hovered || focused) return;
       timer = setTimeout(() => {
         swap();
         schedule();
@@ -99,10 +104,26 @@
     }
 
     new IntersectionObserver((entries) => {
-      onScreen = entries.some((entry) => entry.isIntersecting);
+      onScreen = entries[entries.length - 1].isIntersecting;
       schedule();
     }).observe(root);
     document.addEventListener("visibilitychange", schedule);
+    line.addEventListener("mouseenter", () => {
+      hovered = true;
+      schedule();
+    });
+    line.addEventListener("mouseleave", () => {
+      hovered = false;
+      schedule();
+    });
+    line.addEventListener("focusin", () => {
+      focused = true;
+      schedule();
+    });
+    line.addEventListener("focusout", (event) => {
+      focused = line.contains(event.relatedTarget);
+      schedule();
+    });
   }
 
   function start() {

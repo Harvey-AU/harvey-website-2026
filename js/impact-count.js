@@ -86,10 +86,16 @@
 
     // Even-width digits stop the figure and its neighbours jittering
     el.style.fontVariantNumeric = "tabular-nums";
-    requestAnimationFrame(step);
+    // Write the start value now, not a frame later, so the real value
+    // never flashes first
+    step(performance.now());
   }
 
   function watch(el) {
+    // Loaded twice (e.g. site and page footer): the second copy would read
+    // the start value as the figure's own and end on it
+    if (el.hasAttribute(`${ATTR}-ready`)) return;
+    el.setAttribute(`${ATTR}-ready`, "");
     const finalText = el.textContent;
     const figure = parse(finalText);
     if (!figure) {

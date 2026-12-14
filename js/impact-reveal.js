@@ -28,7 +28,9 @@
  * Settings on the frame:
  *   -delay="0.2"                       Seconds before it plays.
  *   -start="top 85%"                   ScrollTrigger start (default top 88%).
- *   -scale="1.08"                      Starting scale of the frame.
+ *   -scale="1.08"                      Starting scale of the frame; "1" for
+ *                                      no zoom, e.g. on a frame that an
+ *                                      Interaction also scales.
  */
 (function () {
   "use strict";
@@ -44,15 +46,19 @@
   function uncover(frame, gsap) {
     const delay = numberAttr(frame, `${ATTR}-delay`, 0);
     const scale = numberAttr(frame, `${ATTR}-scale`, 1.08);
-    gsap.set(frame, { clipPath: "inset(100% 0% 0% 0%)", scale });
+    const zoom = scale !== 1;
+    gsap.set(frame, zoom ? { clipPath: "inset(100% 0% 0% 0%)", scale } : { clipPath: "inset(100% 0% 0% 0%)" });
     // Plays once; ScrollTrigger fires straight away if the start is already passed
     window.ScrollTrigger.create({
       trigger: frame,
       start: frame.getAttribute(`${ATTR}-start`) || "top 88%",
       once: true,
+      // Measured after pins created later on the page (receipt, timeline,
+      // pinned steps), so frames below them start at the right place
+      refreshPriority: -1,
       onEnter: () => {
         gsap.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, delay, ease: "power3.inOut" });
-        gsap.to(frame, { scale: 1, duration: 1.4, delay, ease: "power3.out" });
+        if (zoom) gsap.to(frame, { scale: 1, duration: 1.4, delay, ease: "power3.out" });
       },
     });
   }

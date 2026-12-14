@@ -43,6 +43,12 @@ flowchart LR
 | `bg-melt.js` | `[data-bg-melt]` | Optional: runs on `gsap.ticker` when present | Reads scroll position each tick |
 | `work-explorer.js` | `[data-work-explorer]` | Yes, `gsap.quickTo` for the pan | No, pointer-driven |
 | `nav-reveal.js` | `[data-nav-reveal]` | No | No (not on the page yet) |
+| `impact-count.js` | `[data-impact-count]` | No | No, IntersectionObserver |
+| `impact-receipt.js` | `[data-impact-receipt]` | Yes, ScrollTrigger pin and scrub | Calls `ScrollTrigger.update()` |
+| `impact-reveal.js` | `[data-impact-reveal="uncover"]` | Yes, ScrollTrigger | Calls `ScrollTrigger.update()` |
+| `impact-rotator.js` | `[data-impact-rotator]` | No, Web Animations API | No, time-driven |
+| `impact-spotlight.js` | `[data-impact-spotlight]` | Optional: GSAP for the transitions and timer | No, time-driven |
+| `impact-timeline.js` | `[data-impact-timeline]` | Yes for the pin: ScrollTrigger | Calls `ScrollTrigger.update()` |
 
 Scripts that need GSAP check for `window.gsap` and `window.ScrollTrigger` and leave the page static without them, so a missing library degrades rather than throws.
 

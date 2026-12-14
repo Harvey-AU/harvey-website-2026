@@ -36,6 +36,17 @@
  *     [-media]                         One image frame per step, in the same
  *                                      order. Each wipes down over the last;
  *                                      its img zooms out as it does.
+ *
+ * Optional paired captions: Put one figure directly in each step, with its
+ * [-media] frame and a [-caption] figcaption as siblings. Keep [-text] on
+ * step text only. If using [-reveal], put its wrapper inside [-media] so
+ * desktop and mobile animate separate clips. Do not keep a separate desktop
+ * frame stack. Add [-caption-focus] and tabindex="-1" to a stable heading
+ * inside the section but outside the list. Style all pairs in normal flow
+ * by default. Only in .is-pinned-steps-stacked, overlap the photo boxes and
+ * keep the aligned caption row below. The script hides captions during a
+ * wipe without removing their space from the layout.
+ *
  *   [-reveal]                          Below the breakpoint: a frame (with
  *                                      overflow hidden) around a step's
  *                                      image, unclipped on scroll. Its img
@@ -83,8 +94,12 @@
   const CSS = `
 [data-pinned-steps-list].is-pinned-steps-stacked{display:grid;align-self:stretch}
 .is-pinned-steps-stacked>[data-pinned-steps-step]{grid-area:1/1;min-height:0}
+.is-pinned-steps-stacked figure[inert]>[data-pinned-steps-caption]{visibility:hidden}
 `;
 
+  const WIPE_START = 0.25;
+  const WIPE_DURATION = 0.5;
+  const REDUCED_SWAP_AT = 0.5;
   const CLIP_HIDDEN = "inset(0% 0% 100% 0%)";
   const CLIP_SHOWN = "inset(0% 0% 0% 0%)";
 
@@ -130,6 +145,33 @@
   function textsOf(step) {
     const marked = step.querySelectorAll("[data-pinned-steps-text]");
     return marked.length ? [...marked] : [...step.children];
+  }
+
+  function createCaptions(root, steps, frames, reducedMotion) {
+    const focusTarget = root.querySelector('[data-pinned-steps-caption-focus][tabindex="-1"]');
+    if (!focusTarget || steps.length !== frames.length) return null;
+    const figures = steps.map((step) => step.querySelector(":scope > figure > [data-pinned-steps-caption]")?.parentElement);
+    if (!figures.every((figure, i) => figure === frames[i].parentElement)) return null;
+
+    let active;
+    function showAt(time) {
+      const step = Math.floor(time);
+      const phase = time - step;
+      // Use the rendered playhead, not the scroll position or direction:
+      // scrub can lag, run backwards, or jump over an entire wipe.
+      let next = step;
+      if (reducedMotion) next = phase >= REDUCED_SWAP_AT ? step + 1 : step;
+      else if (phase >= WIPE_START + WIPE_DURATION) next = step + 1;
+      else if (phase >= WIPE_START) next = -1;
+      if (next === active) return;
+      active = next;
+      if (figures.some((figure, i) => i !== next && figure.contains(document.activeElement))) {
+        focusTarget.focus({ preventScroll: true });
+      }
+      figures.forEach((figure, i) => (figure.inert = i !== next));
+    }
+
+    return { figures, showAt, clear: () => figures.forEach((figure) => (figure.inert = false)) };
   }
 
   const THEME_KEYS = ["bg", "fg", "sub", "accent"];
@@ -203,7 +245,8 @@
     mm.add(`(min-width: ${minWidth}px)`, () => {
       list.classList.add("is-pinned-steps-stacked");
       const restick = unstick(root);
-      const texts = steps.slice(0, count).map(textsOf);
+      const captions = createCaptions(root, steps, frames, reducedMotion);
+      const texts = steps.slice(0, count).map((step, i) => textsOf(step).filter((node) => node !== captions?.figures[i]));
       const imgs = frames.slice(0, count).map((frame) => frame.querySelector("img"));
 
       const proxy = { i: 0 };
@@ -222,11 +265,11 @@
 
       tl = gsap.timeline({
         defaults: { ease: "none" },
-        // Repaint on every render so the colours and markers follow
-        // scrubbing both ways
-        onUpdate: () => {
+        // Follow the rendered playhead in both directions, including numeric scrub.
+        onUpdate() {
           if (paint) paint();
           markCurrent();
+          captions?.showAt(this.time());
         },
         scrollTrigger: {
           trigger: root,
@@ -238,6 +281,8 @@
           pinSpacing: true,
           scrub: reducedMotion ? true : 0.6,
           invalidateOnRefresh: true,
+          // Refresh can restore a playhead without firing the timeline's onUpdate.
+          onRefresh: captions ? (self) => captions.showAt(self.animation.time()) : undefined,
           // Settle on a whole step so a resting scroll never sits between two
           snap: {
             snapTo: "labels",
@@ -249,27 +294,30 @@
       });
       tl.addLabel("p0", 0);
       for (let i = 1; i < count; i++) {
-        const at = i - 1 + 0.25;
         if (reducedMotion) {
           // Swap at the midpoint between steps
-          tl.set(texts[i - 1], { autoAlpha: 0 }, i - 0.5)
-            .set(frames[i], { clipPath: CLIP_SHOWN }, i - 0.5)
-            .set(texts[i], { autoAlpha: 1 }, i - 0.5)
+          const at = i - 1 + REDUCED_SWAP_AT;
+          tl.set(texts[i - 1], { autoAlpha: 0 }, at)
+            .set(frames[i], { clipPath: CLIP_SHOWN }, at)
+            .set(texts[i], { autoAlpha: 1 }, at)
             .addLabel("p" + i, i);
-          if (paint) tl.set(proxy, { i }, i - 0.5);
+          if (paint) tl.set(proxy, { i }, at);
           continue;
         }
-        if (paint) tl.to(proxy, { i, duration: 0.5, ease: "power2.inOut" }, at);
+        const at = i - 1 + WIPE_START;
+        if (paint) tl.to(proxy, { i, duration: WIPE_DURATION, ease: "power2.inOut" }, at);
         tl.to(texts[i - 1], { autoAlpha: 0, y: -20, duration: 0.2, ease: "power1.in" }, at)
-          .to(frames[i], { clipPath: CLIP_SHOWN, duration: 0.5, ease: "power2.inOut" }, at);
-        if (imgs[i]) tl.fromTo(imgs[i], { scale: 1.15 }, { scale: 1, duration: 0.5, ease: "power2.out" }, at);
+          .to(frames[i], { clipPath: CLIP_SHOWN, duration: WIPE_DURATION, ease: "power2.inOut" }, at);
+        if (imgs[i]) tl.fromTo(imgs[i], { scale: 1.15 }, { scale: 1, duration: WIPE_DURATION, ease: "power2.out" }, at);
         tl.to(texts[i], { autoAlpha: 1, y: 0, duration: 0.2, ease: "power1.out" }, at + 0.3).addLabel("p" + i, i);
       }
       tl.to({}, { duration: 0.25 });
       markCurrent();
+      captions?.showAt(tl.time());
 
       return () => {
         markers.forEach((marker, i) => marker.classList.toggle("is-active", i === 0));
+        captions?.clear();
         list.classList.remove("is-pinned-steps-stacked");
         restick();
         if (theme) theme.clear();

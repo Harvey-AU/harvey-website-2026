@@ -43,6 +43,12 @@
  *                                      only the clip runs.
  *   [-heading]                         Anywhere on the page: a heading whose
  *                                      words fill from grey on scroll.
+ *   [-index]                           Optional, inside the section: one
+ *                                      marker per step, in order (e.g. a row
+ *                                      of step names). While pinned, the
+ *                                      current step's marker gets the class
+ *                                      is-active; style that state in
+ *                                      Webflow. Unpinned, the first keeps it.
  *
  * Settings on [data-pinned-steps]:
  *   -min-width="992"                   Narrowest screen, in px, that pins.
@@ -185,6 +191,7 @@
     const list = root.querySelector("[data-pinned-steps-list]");
     const steps = list ? [...list.querySelectorAll("[data-pinned-steps-step]")] : [];
     const frames = [...root.querySelectorAll("[data-pinned-steps-media]")];
+    const markers = [...root.querySelectorAll("[data-pinned-steps-index]")];
     const count = Math.min(steps.length, frames.length);
     if (count < 2) {
       debug("pinned-steps", "init", "Needs at least two steps and two media frames", "warn");
@@ -202,19 +209,33 @@
       const proxy = { i: 0 };
       const paint = theme ? () => theme.paint(proxy.i) : null;
       if (paint) paint();
+      // The marker of whichever step the scrubbed timeline is closest to
+      let tl = null;
+      const markCurrent = () => {
+        if (!markers.length || !tl) return;
+        const current = Math.min(count - 1, Math.max(0, Math.round(tl.time())));
+        markers.forEach((marker, i) => marker.classList.toggle("is-active", i === current));
+      };
 
       gsap.set(frames.slice(1, count), { clipPath: CLIP_HIDDEN });
       texts.slice(1).forEach((nodes) => gsap.set(nodes, { autoAlpha: 0, y: reducedMotion ? 0 : 20 }));
 
-      const tl = gsap.timeline({
+      tl = gsap.timeline({
         defaults: { ease: "none" },
-        // Repaint on every render so the colours follow scrubbing both ways
-        onUpdate: paint || undefined,
+        // Repaint on every render so the colours and markers follow
+        // scrubbing both ways
+        onUpdate: () => {
+          if (paint) paint();
+          markCurrent();
+        },
         scrollTrigger: {
           trigger: root,
           start: "center center",
           end: () => "+=" + window.innerHeight * (count - 1) * 0.8,
           pin: true,
+          // ScrollTrigger skips the spacing when the parent is a flex box,
+          // which would let the next section slide under the pinned steps
+          pinSpacing: true,
           scrub: reducedMotion ? true : 0.6,
           invalidateOnRefresh: true,
           // Settle on a whole step so a resting scroll never sits between two
@@ -245,8 +266,10 @@
         tl.to(texts[i], { autoAlpha: 1, y: 0, duration: 0.2, ease: "power1.out" }, at + 0.3).addLabel("p" + i, i);
       }
       tl.to({}, { duration: 0.25 });
+      markCurrent();
 
       return () => {
+        markers.forEach((marker, i) => marker.classList.toggle("is-active", i === 0));
         list.classList.remove("is-pinned-steps-stacked");
         restick();
         if (theme) theme.clear();

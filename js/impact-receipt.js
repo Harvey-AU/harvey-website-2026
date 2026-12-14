@@ -24,9 +24,10 @@
  *     [-paper]                         The receipt, its top lined up with
  *                                      the slot. It shows from the top down,
  *                                      top line first.
- *       [-total]                       Optional: the highlighted total.
- *                                      Style its highlighter as a background;
- *                                      the script sweeps its width in.
+ *       [-total]                       Optional: the total. The paper gives a
+ *                                      small bounce when it prints; if it is
+ *                                      styled with a background highlighter,
+ *                                      that sweeps in too.
  *       [data-impact-count]            Figures to count as their line prints
  *         [data-impact-count-trigger="event"]
  *
@@ -95,8 +96,12 @@
     }
 
     function swipe() {
-      const [, height = "100%"] = getComputedStyle(total).backgroundSize.split(" ");
-      gsap.fromTo(total, { backgroundSize: `0% ${height}` }, { backgroundSize: `100% ${height}`, duration: 0.5, ease: "power2.out", clearProps: "backgroundSize" });
+      // Sweeps a highlighter only if the total is styled with one
+      const style = getComputedStyle(total);
+      if (style.backgroundImage !== "none") {
+        const [, height = "100%"] = style.backgroundSize.split(" ");
+        gsap.fromTo(total, { backgroundSize: `0% ${height}` }, { backgroundSize: `100% ${height}`, duration: 0.5, ease: "power2.out", clearProps: "backgroundSize" });
+      }
       // A tiny settle
       paper.animate([{ translate: "0 6px" }, { translate: "0 -2px" }, { translate: "0 0" }], { duration: 450, easing: "ease-out" });
     }

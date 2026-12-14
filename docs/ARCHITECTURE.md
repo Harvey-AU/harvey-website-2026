@@ -43,6 +43,7 @@ flowchart LR
 | `bg-melt.js` | `[data-bg-melt]` | Optional: runs on `gsap.ticker` when present | Reads scroll position each tick |
 | `work-explorer.js` | `[data-work-explorer]` | Yes, `gsap.quickTo` for the pan | No, pointer-driven |
 | `nav-reveal.js` | `[data-nav-reveal]` | No | No (not on the page yet) |
+| `impact-accordion.js` | `[data-impact-accordion]` | No, Web Animations API | No, click-driven |
 | `impact-count.js` | `[data-impact-count]` | No | No, IntersectionObserver |
 | `impact-receipt.js` | `[data-impact-receipt]` | Yes, ScrollTrigger (plays once on enter) | Calls `ScrollTrigger.update()` |
 | `impact-reveal.js` | `[data-impact-reveal="uncover"]` | Yes, ScrollTrigger | Calls `ScrollTrigger.update()` |

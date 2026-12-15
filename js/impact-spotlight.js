@@ -48,7 +48,7 @@
 .is-impact-spotlight-armed [${P}-tab]{position:relative;cursor:pointer;transition:opacity .3s}
 .is-impact-spotlight-armed [${P}-tab]:not(.is-active){opacity:.55}
 .is-impact-spotlight-armed [${P}-tab]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-.impact-spotlight-timer{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--impact-spotlight-timer,#ffb200);transform:scaleX(0);transform-origin:left center;pointer-events:none}
+.impact-spotlight-timer{position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--impact-spotlight-timer,#ffb200);transform:scaleX(0);transform-origin:left center;pointer-events:none}
 `;
 
   function injectStyles() {
@@ -90,6 +90,18 @@
       timer: null,
     }));
 
+    // Fetch and decode every slide's images up front: hidden slides are
+    // lazy, so the first switch to one would otherwise wait on the network
+    const warm = () =>
+      parts.forEach((part) => {
+        part.cell.querySelectorAll("img").forEach((img) => {
+          img.loading = "eager";
+          if (img.decode) img.decode().catch(() => {});
+        });
+      });
+    if (document.readyState === "complete") warm();
+    else window.addEventListener("load", warm, { once: true });
+
     stack.parent.classList.add("impact-spotlight-stack");
     root.classList.add("is-impact-spotlight-armed");
     tabs.slice(count).forEach((tab) => (tab.hidden = true));
@@ -122,6 +134,12 @@
         part.timer = document.createElement("span");
         part.timer.className = "impact-spotlight-timer";
         part.timer.setAttribute("aria-hidden", "true");
+        // Sits exactly on the name's underline, whatever its thickness
+        const line = parseFloat(getComputedStyle(part.tab).borderBottomWidth) || 0;
+        if (line) {
+          part.timer.style.bottom = `${-line}px`;
+          part.timer.style.height = `${line}px`;
+        }
         part.tab.appendChild(part.timer);
       }
       part.tab.addEventListener("click", () => go(i));
@@ -184,9 +202,9 @@
         },
       });
       transition = tl;
-      if (from.text) tl.to(from.text, { y: -32, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 0);
-      if (to.image) tl.fromTo(to.image, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: "power1.inOut" }, 0);
-      if (to.text) tl.fromTo(to.text, { y: 32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 0.35);
+      if (from.text) tl.to(from.text, { y: -24, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 0);
+      if (to.image) tl.fromTo(to.image, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 0);
+      if (to.text) tl.fromTo(to.text, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out" }, 0.18);
       runTimer();
     }
 

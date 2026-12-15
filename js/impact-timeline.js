@@ -3,9 +3,10 @@
  *
  * A row of cards that scrolls sideways, like the Team page's "The year
  * together". On desktop the section pins and scrolling down moves the row
- * sideways until its last card is in view, then the page carries on. A
- * progress line fills as the row moves, and each photo uncovers from the
- * bottom as its card nears the middle of the screen.
+ * sideways until its last card is in view, holds there for a short
+ * stretch of scrolling, then the page carries on. A progress line fills as
+ * the row moves, and each photo uncovers from the bottom once most of its
+ * card is on screen, so every card in view shows its photo.
  *
  * The row is a normal sideways-scrolling strip built in Webflow
  * (overflow-x auto, snap points if wanted), so on smaller screens, with
@@ -26,12 +27,19 @@
  *                                      full width as the row moves. Style it
  *                                      full width with transform-origin left.
  *     [-photo]                         Optional: card image frames (overflow
- *                                      hidden) that uncover as they reach
- *                                      the middle. Their img eases out of a
+ *                                      hidden) that uncover once mostly on
+ *                                      screen. Their img eases out of a
  *                                      slight zoom.
+ *
+ * With a fill line, the row's own scrollbar is hidden so the line is the
+ * one indicator (phones otherwise show both).
  *
  * Settings on [data-impact-timeline]:
  *   -min-width="992"                   Narrowest screen, in px, that pins.
+ *   -hold="0.35"                       How long the last card stays pinned
+ *                                      before the page moves on, as a share
+ *                                      of the screen height (a couple of
+ *                                      scroll-wheel steps).
  */
 (function () {
   "use strict";
@@ -40,8 +48,21 @@
   const ATTR = "data-impact-timeline";
   const CLIP_HIDDEN = "inset(100% 0% 0% 0%)";
   const CLIP_SHOWN = "inset(0% 0% 0% 0%)";
-  // A photo uncovers once its card's centre passes this share of the screen
-  const REVEAL_AT = 0.7;
+  // A photo uncovers once this share of its card is on screen
+  const REVEAL_SHOWN = 0.6;
+
+  const CSS = `
+.is-impact-timeline-bar{overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.is-impact-timeline-bar::-webkit-scrollbar{display:none}
+`;
+
+  function injectStyles() {
+    if (document.getElementById("impact-timeline-styles")) return;
+    const style = document.createElement("style");
+    style.id = "impact-timeline-styles";
+    style.textContent = CSS;
+    document.head.appendChild(style);
+  }
 
   function numberAttr(el, name, fallback) {
     const value = parseFloat(el.getAttribute(name));
@@ -68,6 +89,10 @@
       return;
     }
     const fill = root.querySelector(`[${ATTR}-fill]`);
+    if (fill) {
+      injectStyles();
+      track.classList.add("is-impact-timeline-bar");
+    }
     const photos = [...root.querySelectorAll(`[${ATTR}-photo]`)];
     const distance = () => Math.max(track.scrollWidth - track.clientWidth, 0);
     const progress = () => (distance() ? track.scrollLeft / distance() : 1);
@@ -85,7 +110,7 @@
       const atEnd = progress() > 0.98;
       pending = pending.filter((photo) => {
         const box = photo.getBoundingClientRect();
-        if (!atEnd && box.left + box.width / 2 > window.innerWidth * REVEAL_AT) return true;
+        if (!atEnd && box.left + box.width * REVEAL_SHOWN > window.innerWidth) return true;
         gsap.to(photo, { clipPath: CLIP_SHOWN, duration: 1.1, ease: "power3.inOut" });
         const img = photo.querySelector("img");
         if (img) gsap.fromTo(img, { scale: 1.08 }, { scale: 1, duration: 1.3, ease: "power3.out" });
@@ -107,6 +132,7 @@
     revealDue();
 
     const minWidth = numberAttr(root, `${ATTR}-min-width`, 992);
+    const hold = () => Math.max(numberAttr(root, `${ATTR}-hold`, 0.35), 0) * window.innerHeight;
     gsap.matchMedia().add(`(min-width: ${minWidth}px)`, () => {
       // The script owns the row's position while pinned
       const saved = { overflow: track.style.overflowX, snap: track.style.scrollSnapType };
@@ -120,12 +146,14 @@
         trigger: root,
         // A section taller than the screen pins once its bottom is in view
         start: () => (root.offsetHeight > window.innerHeight ? "bottom bottom" : "center center"),
-        end: () => "+=" + distance(),
+        end: () => "+=" + (distance() + hold()),
         pin: true,
         pinSpacing: true,
         invalidateOnRefresh: true,
+        // The row reaches its end before the pin does; the rest is the hold
         onUpdate: (self) => {
-          track.scrollLeft = self.progress * distance();
+          const travel = distance();
+          track.scrollLeft = Math.min(self.progress * (travel + hold()), travel);
         },
       } }).scrollTrigger;
 

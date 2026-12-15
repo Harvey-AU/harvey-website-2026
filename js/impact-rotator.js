@@ -12,8 +12,9 @@
  * clipping wrapper, the first showing and the rest hidden (visibility), so
  * without JavaScript or with reduced motion the first phrase simply shows.
  * Style the highlighter as a background on the phrase; the script sweeps
- * its width in from 0. Rotation pauses while the rotator is off screen or
- * the tab is hidden.
+ * its width in from 0. It keeps rotating while scrolled out of view, so
+ * the sentence has moved on when the visitor comes back; it only pauses
+ * while the tab is hidden.
  *
  * No GSAP needed (Web Animations API).
  *
@@ -60,7 +61,6 @@
 
     let current = 0;
     let timer = null;
-    let onScreen = false;
     let hovered = false;
     let focused = false;
     // The line it ends (e.g. the heading), so hovering the sentence holds it
@@ -96,18 +96,15 @@
     function schedule() {
       clearTimeout(timer);
       timer = null;
-      if (!onScreen || document.hidden || hovered || focused) return;
+      if (document.hidden || hovered || focused) return;
       timer = setTimeout(() => {
         swap();
         schedule();
       }, interval);
     }
 
-    new IntersectionObserver((entries) => {
-      onScreen = entries[entries.length - 1].isIntersecting;
-      schedule();
-    }).observe(root);
     document.addEventListener("visibilitychange", schedule);
+    schedule();
     line.addEventListener("mouseenter", () => {
       hovered = true;
       schedule();

@@ -63,6 +63,10 @@
  *
  * Settings on [data-pinned-steps]:
  *   -min-width="992"                   Narrowest screen, in px, that pins.
+ *   -start="center 55%"                Where it pins (ScrollTrigger start,
+ *                                      default "center center"). Pin a bit
+ *                                      below the middle to keep clear of a
+ *                                      nav that reappears on scroll up.
  *   -theme-target=".section_approach"  Element whose colours the steps set
  *                                      (default: the closest section).
  * Settings on [-step], all optional (colours):
@@ -273,7 +277,7 @@
         },
         scrollTrigger: {
           trigger: root,
-          start: "center center",
+          start: root.getAttribute("data-pinned-steps-start") || "center center",
           end: () => "+=" + window.innerHeight * (count - 1) * 0.8,
           pin: true,
           // ScrollTrigger skips the spacing when the parent is a flex box,

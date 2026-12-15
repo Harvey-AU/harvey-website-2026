@@ -22,6 +22,10 @@
  * It also writes signatures on: a soft-edged wipe runs left to right
  * across the signature image, like a pen.
  *
+ * And it gives the word and line masks that Webflow Interactions' split
+ * text makes a little room below, so tight display headings keep their
+ * descenders (the g in "big" was cut off).
+ *
  * Markup:
  *   [data-impact-reveal="uncover"]     An image frame (clipped to its own
  *                                      box, e.g. rounded corners). Leave the
@@ -69,6 +73,20 @@
     });
   }
 
+  // Split-text masks are exactly one line tall; with a line height of 1
+  // that clips descenders. Pad them and pull the line back, so nothing moves.
+  const MASK_CSS = `
+.gsap_split_word-mask,.gsap_split_line-mask,.gsap_split_char-mask{padding-bottom:.1em;margin-bottom:-.1em}
+`;
+
+  function injectMaskStyles() {
+    if (document.getElementById("impact-reveal-mask-styles")) return;
+    const style = document.createElement("style");
+    style.id = "impact-reveal-mask-styles";
+    style.textContent = MASK_CSS;
+    document.head.appendChild(style);
+  }
+
   // A soft pen edge sweeps left to right; the mask clears once written
   function sign(el, gsap) {
     const delay = numberAttr(el, `${ATTR}-delay`, 0.2);
@@ -111,6 +129,7 @@
   }
 
   function start() {
+    injectMaskStyles();
     const gsap = window.gsap;
     if (!gsap || !window.ScrollTrigger) {
       debug("impact-reveal", "init", "GSAP or ScrollTrigger missing, staying static", "warn");

@@ -4,9 +4,9 @@
  * One client up close at a time, rotating: a row of client names above a
  * stack of slides. Every few seconds the next slide takes over: the copy
  * slides up and out, the next copy slides up in, and the image crossfades.
- * A yellow line under the active name fills as the timer. Hovering the
- * section pauses it, clicking a name jumps to it, and it waits while off
- * screen.
+ * A yellow line under the active name fills as the timer. It keeps going
+ * while hovered; clicking a name jumps to it, keyboard focus holds it (so
+ * what has focus never rotates away) and it waits while off screen.
  *
  * Built for two CMS lists from the same collection and selection, one for
  * the names and one for the slides, matched by order. Without JavaScript
@@ -109,7 +109,6 @@
     let current = 0;
     let timerTween = null;
     let transition = null;
-    let hovered = false;
     let focused = false;
     let onScreen = true;
 
@@ -153,7 +152,7 @@
 
     function syncTimer() {
       if (!timerTween) return;
-      if (hovered || focused || !onScreen || document.hidden) timerTween.pause();
+      if (focused || !onScreen || document.hidden) timerTween.pause();
       else timerTween.resume();
     }
 
@@ -208,22 +207,21 @@
       runTimer();
     }
 
-    root.addEventListener("mouseenter", () => {
-      hovered = true;
-      syncTimer();
-    });
-    root.addEventListener("mouseleave", () => {
-      hovered = false;
-      syncTimer();
-    });
     // Keyboard users reading a slide keep it: rotating would hide what
-    // has focus
-    root.addEventListener("focusin", () => {
-      focused = true;
+    // has focus. A mouse click also focuses a name, which must not hold it.
+    const keyboardFocus = (el) => {
+      try {
+        return el.matches(":focus-visible");
+      } catch {
+        return true;
+      }
+    };
+    root.addEventListener("focusin", (event) => {
+      focused = keyboardFocus(event.target);
       syncTimer();
     });
     root.addEventListener("focusout", (event) => {
-      focused = root.contains(event.relatedTarget);
+      focused = root.contains(event.relatedTarget) && keyboardFocus(event.relatedTarget);
       syncTimer();
     });
     document.addEventListener("visibilitychange", syncTimer);

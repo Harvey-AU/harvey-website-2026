@@ -3,7 +3,8 @@
  *
  * One client up close at a time, rotating: a row of client names above a
  * stack of slides. Every few seconds the next slide takes over: the copy
- * slides up and out, the next copy slides up in, and the image crossfades.
+ * slides up and out, then the next copy slides up in while its image
+ * crossfades in, both on the same timing.
  * A yellow line under the active name fills as the timer. It keeps going
  * while hovered; clicking a name jumps to it, keyboard focus holds it (so
  * what has focus never rotates away) and it waits while off screen.
@@ -22,7 +23,10 @@
  * Markup (attribute prefix data-impact-spotlight):
  *   [data-impact-spotlight]            Section.
  *     [-tab]                           One name per spotlight, in order.
- *                                      Gets .is-active while it shows.
+ *                                      Gets .is-active while it shows. If
+ *                                      the names' row scrolls sideways
+ *                                      (styled so in Webflow on phones),
+ *                                      the active name slides to its start.
  *     [-slide]                         One slide per spotlight, same order.
  *                                      The slides (or the CMS items holding
  *                                      them) are stacked in one grid cell.
@@ -169,6 +173,16 @@
       syncTimer();
     }
 
+    // Where the names run in one scrolling row (phones), the active one
+    // slides to the start of the row
+    function bringIntoRow(tab) {
+      const row = tabRow && tabRow.parent;
+      if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+      const inset = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      const left = tab.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - inset;
+      row.scrollTo({ left, behavior: animate ? "smooth" : "auto" });
+    }
+
     function go(next) {
       if (next === current) return;
       // Finish the last change first, so its clean-up cannot hide the
@@ -182,6 +196,7 @@
         part.tab.classList.toggle("is-active", i === next);
         part.tab.setAttribute("aria-selected", String(i === next));
       });
+      bringIntoRow(to.tab);
       to.cell.classList.remove("is-impact-spotlight-hidden");
       to.cell.setAttribute("aria-hidden", "false");
       from.cell.setAttribute("aria-hidden", "true");
@@ -202,8 +217,10 @@
       });
       transition = tl;
       if (from.text) tl.to(from.text, { y: -24, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 0);
-      if (to.image) tl.fromTo(to.image, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 0);
-      if (to.text) tl.fromTo(to.text, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out" }, 0.18);
+      // The new image and copy arrive together, once the old copy is mostly out
+      const enter = { duration: 0.5, ease: "power3.out" };
+      if (to.image) tl.fromTo(to.image, { autoAlpha: 0 }, { autoAlpha: 1, ...enter }, 0.18);
+      if (to.text) tl.fromTo(to.text, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ...enter }, 0.18);
       runTimer();
     }
 

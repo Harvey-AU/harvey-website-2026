@@ -31,6 +31,13 @@
  *                                      box, e.g. rounded corners). Leave the
  *                                      image inside free for Interactions,
  *                                      e.g. a parallax drift.
+ *   [data-impact-reveal="with-photo"]  Copy beside an uncover frame, inside
+ *                                      the frame's parent. Fades up on the
+ *                                      frame's trigger with the same timing,
+ *                                      so text and photo arrive together.
+ *                                      If it sits off screen at that moment
+ *                                      (stacked under the photo on mobile),
+ *                                      it waits for its own scroll-in.
  *   [data-impact-reveal="sign"]        A signature image (or its wrapper).
  *                                      Wipes on once, in about 1.6s.
  *
@@ -53,22 +60,35 @@
     return Number.isFinite(value) ? value : fallback;
   }
 
+  const UNCOVER = { duration: 1.2, ease: "power3.inOut" };
+
   function uncover(frame, gsap) {
     const delay = numberAttr(frame, `${ATTR}-delay`, 0);
     const scale = numberAttr(frame, `${ATTR}-scale`, 1.08);
+    const start = frame.getAttribute(`${ATTR}-start`) || "top 88%";
     const zoom = scale !== 1;
+    const copy = frame.parentElement ? [...frame.parentElement.querySelectorAll(`[${ATTR}="with-photo"]`)] : [];
+    const fadeUp = (els) => gsap.to(els, { autoAlpha: 1, y: 0, delay, ...UNCOVER });
     gsap.set(frame, zoom ? { clipPath: "inset(100% 0% 0% 0%)", scale } : { clipPath: "inset(100% 0% 0% 0%)" });
+    if (copy.length) gsap.set(copy, { autoAlpha: 0, y: 24 });
     // Plays once; ScrollTrigger fires straight away if the start is already passed
     window.ScrollTrigger.create({
       trigger: frame,
-      start: frame.getAttribute(`${ATTR}-start`) || "top 88%",
+      start,
       once: true,
       // Measured after pins created later on the page (receipt, timeline,
       // pinned steps), so frames below them start at the right place
       refreshPriority: -1,
       onEnter: () => {
-        gsap.to(frame, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, delay, ease: "power3.inOut" });
+        gsap.to(frame, { clipPath: "inset(0% 0% 0% 0%)", delay, ...UNCOVER });
         if (zoom) gsap.to(frame, { scale: 1, duration: 1.4, delay, ease: "power3.out" });
+        const onScreen = copy.filter((el) => el.getBoundingClientRect().top < window.innerHeight);
+        if (onScreen.length) fadeUp(onScreen);
+        copy
+          .filter((el) => !onScreen.includes(el))
+          .forEach((el) => {
+            window.ScrollTrigger.create({ trigger: el, start, once: true, onEnter: () => fadeUp(el) });
+          });
       },
     });
   }
@@ -148,6 +168,9 @@
       } catch (error) {
         console.error("Impact reveal failed on a frame:", error);
         gsap.set(frame, { clearProps: "clipPath,scale" });
+        gsap.set(frame.parentElement?.querySelectorAll(`[${ATTR}="with-photo"]`) || [], {
+          clearProps: "opacity,visibility,transform",
+        });
       }
     });
 

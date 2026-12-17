@@ -23,7 +23,10 @@
  * Markup (attribute prefix data-impact-spotlight):
  *   [data-impact-spotlight]            Section.
  *     [-tab]                           One name per spotlight, in order.
- *                                      Gets .is-active while it shows.
+ *                                      Gets .is-active while it shows. If
+ *                                      the names' row scrolls sideways
+ *                                      (styled so in Webflow on phones),
+ *                                      the active name slides to its start.
  *     [-slide]                         One slide per spotlight, same order.
  *                                      The slides (or the CMS items holding
  *                                      them) are stacked in one grid cell.
@@ -170,6 +173,16 @@
       syncTimer();
     }
 
+    // Where the names run in one scrolling row (phones), the active one
+    // slides to the start of the row
+    function bringIntoRow(tab) {
+      const row = tabRow && tabRow.parent;
+      if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+      const inset = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      const left = tab.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - inset;
+      row.scrollTo({ left, behavior: animate ? "smooth" : "auto" });
+    }
+
     function go(next) {
       if (next === current) return;
       // Finish the last change first, so its clean-up cannot hide the
@@ -183,6 +196,7 @@
         part.tab.classList.toggle("is-active", i === next);
         part.tab.setAttribute("aria-selected", String(i === next));
       });
+      bringIntoRow(to.tab);
       to.cell.classList.remove("is-impact-spotlight-hidden");
       to.cell.setAttribute("aria-hidden", "false");
       from.cell.setAttribute("aria-hidden", "true");

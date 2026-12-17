@@ -45,7 +45,9 @@
  * inside the section but outside the list. Style all pairs in normal flow
  * by default. Only in .is-pinned-steps-stacked, overlap the photo boxes and
  * keep the aligned caption row below. The script hides captions during a
- * wipe without removing their space from the layout.
+ * wipe without removing their space from the layout. While stacked, only
+ * what each step shows takes clicks, so links in an earlier step are not
+ * covered by the steps stacked over it.
  *
  *   [-reveal]                          Below the breakpoint: a frame (with
  *                                      overflow hidden) around a step's
@@ -97,7 +99,9 @@
 
   const CSS = `
 [data-pinned-steps-list].is-pinned-steps-stacked{display:grid;align-self:stretch}
-.is-pinned-steps-stacked>[data-pinned-steps-step]{grid-area:1/1;min-height:0}
+.is-pinned-steps-stacked>[data-pinned-steps-step]{grid-area:1/1;min-height:0;pointer-events:none}
+.is-pinned-steps-stacked>[data-pinned-steps-step]>*{pointer-events:auto}
+.is-pinned-steps-stacked>[data-pinned-steps-step]>figure[inert]{pointer-events:none}
 .is-pinned-steps-stacked figure[inert]>[data-pinned-steps-caption]{visibility:hidden}
 `;
 
